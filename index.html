@@ -242,12 +242,7 @@ function done(n) {
   if (n === 8) return !!(p.exitDone || S.local.exit);
   return !!game(n);
 }
-function testing() { return !!S.local.postStarted && !done(7); }
-function isOpen(n) {
-  if (testing()) return n === 7;
-  if (n === 7 && API_URL) return done(7) || (settings().postOpen && done(1));
-  return n === 1 || done(n - 1) || done(n) || settings().unlock >= n;
-}
+/* ครูสั่ง 30 ธ.ค. 2026: ทุกด่านเปิดตลอด กดก่อนหลังได้ */
 function reward(n, stars, coins) {
   var old = game(n) || { stars: 0, coins: 0 };
   S.local.games[n] = { stars: Math.max(stars, old.stars), coins: Math.max(coins, old.coins) }; save();
@@ -278,25 +273,25 @@ SCREENS.home = function (app) {
     app.innerHTML = '<img class="cover" src="' + IMG.cover + '" alt="ย่านช้อปปิ้ง"><div class="title"><h1>Smart Readers,<br>Smart Shoppers</h1><span class="tag">อ่านป้ายให้ไว ด้วย Scanning</span></div><div class="bubble">ไปช้อปด้วยกันนะ! ✨</div><img class="arty" src="' + IMG.artyhi + '" alt="นักเรียนกับป้ายโฆษณา"><button class="btn full" id="start">🛍️ เข้าย่านช้อปปิ้ง</button>';
     $('#start').onclick = function () { go('register'); }; return;
   }
-  var next = 0; for (var i = 1; i <= 8; i++) if (!done(i) && isOpen(i)) { next = i; break; }
+  var next = 0; for (var i = 1; i <= 8; i++) if (!done(i)) { next = i; break; }
   app.innerHTML = '<h2>สวัสดี ' + esc(S.me.name) + '</h2><p class="center"><span class="tag">ห้อง ' + esc(S.me.room) + ' · กลุ่ม ' + S.me.group + '</span></p>' +
     '<p class="center">🎯 ' + esc(S.me.goal) + '</p><img class="arty" src="' + IMG.kids + '" alt="นักช้อปถือถุงช้อปปิ้ง" style="width:190px"><div class="row" style="margin:10px 0"><button class="btn sm y" id="scan">🔍 เทคนิค Scanning</button><button class="btn sm t" id="flash">⚡ เกมโฆษณาด่วน</button><button class="btn sm" id="gacha">🎁 กาชาปอง (' + (S.local.tickets || 0) + ')</button><button class="btn sm s" id="teams">🏆 เกมกลุ่มคำศัพท์</button><button class="btn sm w" id="reload">🔄 อัปเดต</button><button class="btn sm w" id="switch">เปลี่ยนคน</button></div><div class="map">' +
     STAGES.slice(1).map(function (st, i) {
-      var n = i + 1, open = isOpen(n), g = game(n);
-      var note = done(n) ? '✅ ' + (g ? '<span class="stars">' + starText(g.stars) + '</span>' : 'ผ่านแล้ว') : open ? st.th : (n === 7 && !settings().postOpen ? '🔒 รอครูเปิด' : n === 7 && !done(1) ? '🔒 ทำ Pre-test ก่อน' : '🔒 ผ่านร้านก่อนหน้าก่อน');
-      return '<button class="shop ' + (open ? '' : 'lock') + (n === next ? ' next' : '') + '" data-n="' + n + '"><img src="' + IMG['shop' + n] + '" alt=""><span class="sign">' + n + '. ' + st.name + '<small>' + note + '</small></span></button>';
+      var n = i + 1, g = game(n);
+      var note = done(n) ? '✅ ' + (g ? '<span class="stars">' + starText(g.stars) + '</span>' : 'ผ่านแล้ว') : st.th;
+      return '<button class="shop' + (n === next ? ' next' : '') + '" data-n="' + n + '"><img src="' + IMG['shop' + n] + '" alt=""><span class="sign">' + n + '. ' + st.name + '<small>' + note + '</small></span></button>';
     }).join('') + '</div>';
   $$('.shop').forEach(function (b) {
-    b.onclick = function () { var n = +b.dataset.n; if (!isOpen(n)) return toast(testing() ? 'กำลังสอบอยู่ ส่ง Post-test ก่อนนะ' : 'ร้านนี้ยังไม่เปิด'); go(STAGES[n].id); };
+    b.onclick = function () { var n = +b.dataset.n; go(STAGES[n].id); };
   });
   every(function () {
     var before = JSON.stringify(S.prog);
     refresh().then(function () { if (current === 'home' && JSON.stringify(S.prog) !== before) { var y = window.scrollY; go('home'); window.scrollTo(0, y); } });
   }, 30000 + Math.random() * 15000);
-  $('#scan').onclick = function () { if (testing()) return toast('กำลังสอบอยู่'); go('scan'); };
-  $('#flash').onclick = function () { if (testing()) return toast('กำลังสอบอยู่'); if (!done(1)) return toast('ทำ Pre-test ก่อนนะ'); go('flash'); };
-  $('#gacha').onclick = function () { if (testing()) return toast('กำลังสอบอยู่'); go('gacha'); };
-  $('#teams').onclick = function () { if (testing()) return toast('กำลังสอบอยู่'); if (!done(1)) return toast('ทำ Pre-test ก่อนนะ'); go('teams'); };
+  $('#scan').onclick = function () { go('scan'); };
+  $('#flash').onclick = function () { go('flash'); };
+  $('#gacha').onclick = function () { go('gacha'); };
+  $('#teams').onclick = function () { go('teams'); };
   $('#reload').onclick = function () { refresh().then(function () { go('home'); toast('อัปเดตแล้ว'); }); };
   $('#switch').onclick = function () {
     if (S.outbox.length) return toast('ยังมีข้อมูลรอส่ง ต่อเน็ตให้ส่งครบก่อนเปลี่ยนคน');
@@ -540,8 +535,8 @@ SCREENS.post = function (app) {
     $('#n').onclick = function () { go('home'); }; return;
   }
   if (!S.local.postStarted) {
-    app.innerHTML = '<div class="card center"><h2>🏁 Post-test 15 ข้อ</h2><p>ระหว่างสอบร้านอื่นจะปิด ส่งได้ครั้งเดียว</p><button class="btn" id="b">เริ่มทำ</button></div>';
-    $('#b').onclick = function () { $('#b').disabled = true; refresh().then(function () { if (!settings().postOpen) { toast('ครูยังไม่เปิด Post-test'); return go('home'); } S.local.postStarted = true; save(); go('post'); }); };
+    app.innerHTML = '<div class="card center"><h2>🏁 Post-test 15 ข้อ</h2><p>ส่งได้ครั้งเดียว</p><button class="btn" id="b">เริ่มทำ</button></div>';
+    $('#b').onclick = function () { $('#b').disabled = true; refresh().then(function () { S.local.postStarted = true; save(); go('post'); }); };
     return;
   }
   quiz(app, 'post');
@@ -920,7 +915,7 @@ SCREENS.teacher = function (app) {
   load();
   function login() {
     app.innerHTML = '<h2>👩‍🏫 หน้าครู</h2><form class="card" id="f"><label for="code">รหัสครู</label><input id="code" type="password" autocomplete="current-password"><button class="btn full">เข้าสู่ระบบ</button></form><button class="btn s full" id="tg">🏆 เปิดเกมคำศัพท์กลุ่มขึ้นจอ</button>';
-    $('#tg').onclick = function () { if (testing() || (S.me && !done(1))) return toast('ทำแบบทดสอบก่อนนะ'); go('teams'); };
+    $('#tg').onclick = function () { go('teams'); };
     $('#f').onsubmit = function (e) {
       e.preventDefault();
       post({ action: 'tlogin', code: $('#code').value, device: S.device }).then(function (r) {
@@ -1033,8 +1028,7 @@ SCREENS.teacher = function (app) {
       }).join('') : '<div class="card center">ยังไม่มีผลงาน</div>');
     }
     if (tab === 'set') {
-      html += '<div class="card center"><p><b>Post-test ห้อง ' + esc(room) + ':</b> ' + (set.postOpen ? '🟢 เปิดอยู่' : '🔴 ปิดอยู่') + '</p><button class="btn ' + (set.postOpen ? '' : 't') + '" id="po">' + (set.postOpen ? 'ปิด Post-test' : 'เปิด Post-test') + '</button></div>' +
-        '<div class="card"><b>เปิดด่านให้ทั้งห้อง</b> (คนที่ช้าจะไปต่อได้)<select id="un">' + range(0, 8).map(function (n) { return '<option value="' + n + '"' + (set.unlock === n ? ' selected' : '') + '>' + (n ? 'เปิดถึงด่าน ' + n + ' ' + STAGES[n].name : 'ตามลำดับปกติ') + '</option>'; }).join('') + '</select></div>' +
+      html += '' +
         '<div class="card center"><p>รูปที่นักเรียนส่ง: <b>' + (D.approval ? 'รอครูอนุมัติก่อน' : 'ขึ้นทันที') + '</b></p><button class="btn w sm" id="ap">เปลี่ยน</button></div>' +
         '<div class="card"><b>แก้ข้อมูลรายคน</b><label for="sn">นักเรียน</label><select id="sn">' + list.map(function (s) { return '<option value="' + s.no + '">' + s.no + ' ' + esc(s.name) + ' (กลุ่ม ' + s.group + ')</option>'; }).join('') + '</select><label for="sg">ย้ายไปกลุ่ม</label><select id="sg">' + options(range(1, 10), 1) + '</select><div class="row" style="margin-top:10px"><button class="btn sm y" data-s="group">ย้ายกลุ่ม</button><button class="btn sm w" data-s="pin">รีเซ็ตรหัสลับ</button><button class="btn sm w" data-s="pre">ให้สอบ Pre ใหม่</button><button class="btn sm w" data-s="post">ให้สอบ Post ใหม่</button></div></div>';
     }
@@ -1048,8 +1042,6 @@ SCREENS.teacher = function (app) {
     $$('img[data-img]').forEach(function (el) { loadImg(el, el.dataset.img, teacherImage); });
     $$('[data-op]').forEach(function (b) { b.onclick = function () { var id = b.closest('[data-id]').dataset.id; if (b.dataset.op === 'delete' && !confirm('ลบรูปนี้ (ไฟล์จะย้ายไปถังขยะใน Drive)')) return; b.disabled = true; act('tpost', { op: b.dataset.op, id: id }); }; });
     $$('[data-del]').forEach(function (b) { b.onclick = function () { if (confirm('ลบความคิดเห็นนี้')) act('tpost', { op: 'uncomment', id: b.dataset.del }); }; });
-    if ($('#po')) $('#po').onclick = function () { act('tset', { name: 'post', room: room, value: !set.postOpen }); };
-    if ($('#un')) $('#un').onchange = function () { act('tset', { name: 'unlock', room: room, value: +this.value }); };
     if ($('#ap')) $('#ap').onclick = function () { act('tset', { name: 'approval', value: !D.approval }); };
     $$('[data-s]').forEach(function (b) { b.onclick = function () { if (!$('#sn').value) return; if (!confirm(b.textContent + ' เลขที่ ' + $('#sn').value + ' ใช่ไหม')) return; act('tstudent', { room: room, no: +$('#sn').value, op: b.dataset.s, value: +$('#sg').value }).then(function () { toast('เรียบร้อย'); }); }; });
   }
