@@ -59,6 +59,11 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:4px solid v
 .shop.next img{animation:bob 1.6s ease-in-out infinite}
 .stars{color:#f2a900;letter-spacing:2px}
 /* โฆษณา */
+.adgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.adgrid button{font:inherit;color:inherit;background:#fff;border:3px solid var(--peach);border-radius:18px;padding:8px;cursor:pointer;line-height:1.3}
+.adgrid img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:12px;margin-bottom:6px}
+.adgrid b{display:block;font-size:.95rem}
+@media (min-width:700px){.adgrid{grid-template-columns:1fr 1fr 1fr}}
 .ad{border-radius:22px;padding:14px;text-align:center;border:5px dashed #fff;margin:10px 0;position:relative;font-weight:600}
 .ad h3{font-size:1.4rem;margin-bottom:6px}
 .ad p{margin:6px 0}
@@ -291,7 +296,7 @@ SCREENS.home = function (app) {
   }
   var next = 0; for (var i = 1; i <= 8; i++) if (!done(i)) { next = i; break; }
   app.innerHTML = '<h2>สวัสดี ' + esc(S.me.name) + '</h2><p class="center"><span class="tag">ห้อง ' + esc(S.me.room) + ' · กลุ่ม ' + S.me.group + '</span></p>' +
-    '<p class="center">🎯 ' + esc(S.me.goal) + '</p><img class="arty" src="' + IMG.kids + '" alt="นักช้อปถือถุงช้อปปิ้ง" style="width:190px"><div class="row" style="margin:10px 0"><button class="btn sm y" id="scan">🔍 เทคนิค Scanning</button><button class="btn sm t" id="flash">⚡ เกมโฆษณาด่วน</button><button class="btn sm" id="gacha">🎁 กาชาปอง (' + (S.local.tickets || 0) + ')</button><button class="btn sm s" id="teams">🏆 เกมกลุ่มคำศัพท์</button><button class="btn sm w" id="reload">🔄 อัปเดต</button><button class="btn sm w" id="switch">เปลี่ยนคน</button></div><div class="map">' +
+    '<p class="center">🎯 ' + esc(S.me.goal) + '</p><img class="arty" src="' + IMG.kids + '" alt="นักช้อปถือถุงช้อปปิ้ง" style="width:190px"><button class="btn t full" id="ads">📰 ป้ายโฆษณา + คำถาม</button><button class="btn full" id="games">🎮 ห้องเกม (คำศัพท์ · อ่านโฆษณา)</button><div class="row" style="margin:14px 0 10px"><button class="btn sm y" id="scan">🔍 เทคนิค Scanning</button><button class="btn sm w" id="reload">🔄 อัปเดต</button><button class="btn sm w" id="switch">เปลี่ยนคน</button></div><div class="map">' +
     STAGES.slice(1).map(function (st, i) {
       var n = i + 1, g = game(n);
       var note = done(n) ? '✅ ' + (g ? '<span class="stars">' + starText(g.stars) + '</span>' : 'ผ่านแล้ว') : st.th;
@@ -305,9 +310,8 @@ SCREENS.home = function (app) {
     refresh().then(function () { if (current === 'home' && JSON.stringify(S.prog) !== before) { var y = window.scrollY; go('home'); window.scrollTo(0, y); } });
   }, 30000 + Math.random() * 15000);
   $('#scan').onclick = function () { go('scan'); };
-  $('#flash').onclick = function () { go('flash'); };
-  $('#gacha').onclick = function () { go('gacha'); };
-  $('#teams').onclick = function () { go('teams'); };
+  $('#ads').onclick = function () { go('ads'); };
+  $('#games').onclick = function () { go('games'); };
   $('#reload').onclick = function () { refresh().then(function () { go('home'); toast('อัปเดตแล้ว'); }); };
   $('#switch').onclick = function () {
     if (S.outbox.length) return toast('ยังมีข้อมูลรอส่ง ต่อเน็ตให้ส่งครบก่อนเปลี่ยนคน');
@@ -750,34 +754,110 @@ SCREENS.maker = function (app) {
   };
 };
 
-/* ---------- เกมโฆษณาด่วน (โบนัส) ตัวเลือกแรกคือคำตอบที่ถูก ---------- */
-var FLASH = [
-  ['icecream', 'SWEET SCOOP', 'Ice cream: 25 baht<br>Buy 2 and get 10 baht off.<br>Today only!', 'How much is one ice cream?', ['25 baht', '10 baht', '15 baht', '50 baht']],
-  ['comics', 'BOOK BARN', 'All comics<br>30% discount<br>This weekend only.', 'What is the discount?', ['30%', '3%', '13%', '20%']],
-  ['dogfood', 'PET PALS', 'Dog food: 200 baht<br>A free bowl with every bag!', 'What can you get free?', ['a bowl', 'a bag', 'a dog', 'a ball']],
-  ['bottle', 'FIT CORNER', 'Water bottle<br>Was 120 baht. Now 90 baht!', 'How much can you save?', ['30 baht', '90 baht', '120 baht', '210 baht']],
-  ['pizza', 'PIZZA PARK', 'Large pizza: 199 baht<br>We deliver free within 2 km.<br>Offer ends 8 March.', 'When does the offer end?', ['8 March', '2 March', '18 March', '28 March']]];
+/* ---------- รวมป้ายโฆษณา + คำถามฝึกอ่าน (ตัวเลือกแรกคือคำตอบที่ถูก) ไม่ใส่ป้าย shoes เพราะใช้ในข้อสอบ ---------- */
+var QUIZ = {
+  bakery: ['Yummy Corner Bakery', [['What is the shop selling?', ['cupcakes', 'pizzas', 'shoes', 'comics']], ['How much is one cupcake?', ['35 baht', '14 baht', '4 baht', '53 baht']], ['What do you get free when you buy 4 cupcakes?', ['one drink', 'one cupcake', 'a box', 'a strawberry']]]],
+  juice: ['Juicy Juice Bar', [['How much is one glass of orange juice?', ['30 baht', '3 baht', '15 baht', '50 baht']], ['What do you get free when you buy 3 glasses?', ['a cookie', 'a glass', 'an orange', 'a cake']], ['When does the offer end?', ['15 March', '3 March', '30 March', '15 May']]]],
+  bag: ['Sunny Bag House', [['What do you get free with the school backpack?', ['a pencil case', 'a sport bag', 'a book', 'a pen']], ['What is the discount on the sport bag?', ['10%', '5%', '40%', '50%']], ['When does the offer end?', ['10 February', '1 February', '20 February', '10 March']]]],
+  tee: ['Peach Tee Corner', [['How much is the T-shirt pack of 3 shirts?', ['390 baht', '150 baht', '300 baht', '450 baht']], ['What do you need to get a refund?', ['your receipt', 'your bag', 'your ID card', 'a new shirt']], ['When does the sale end?', ['20 February', '3 February', '2 February', '30 February']]]],
+  sound: ['Sound Star Shop', [['How much are headphones B?', ['320 baht', '360 baht', '270 baht', '250 baht']], ['What is free for every order?', ['delivery', 'headphones', 'music', 'a bag']], ['Which headphones have a discount?', ['Headphones A', 'Headphones B', 'A and B', 'no headphones']]]],
+  icecream: ['Sweet Scoop', [['How much is one ice cream?', ['25 baht', '10 baht', '15 baht', '50 baht']], ['How much do you pay for two ice creams?', ['40 baht', '50 baht', '60 baht', '15 baht']], ['When can you get this offer?', ['today only', 'every day', 'next week', 'this month']]]],
+  comics: ['Book Barn', [['What is on sale?', ['comics', 'pencils', 'toys', 'magazines']], ['What is the discount?', ['30%', '3%', '13%', '20%']], ['When is the sale?', ['this weekend', 'every Monday', 'all year', 'next month']]]],
+  dogfood: ['Pet Pals', [['How much is the dog food?', ['200 baht', '20 baht', '100 baht', '250 baht']], ['What can you get free?', ['a bowl', 'a bag', 'a dog', 'a ball']], ['Who is this food for?', ['dogs', 'cats', 'birds', 'fish']]]],
+  bottle: ['Fit Corner', [['What is the shop selling?', ['a water bottle', 'a ball', 'a T-shirt', 'a bag']], ['How much is it now?', ['90 baht', '120 baht', '30 baht', '210 baht']], ['How much can you save?', ['30 baht', '90 baht', '120 baht', '210 baht']]]],
+  pizza: ['Pizza Park', [['How much is a large pizza?', ['199 baht', '99 baht', '200 baht', '299 baht']], ['How far is free delivery?', ['within 2 km', 'within 8 km', 'within 20 km', 'everywhere']], ['When does the offer end?', ['8 March', '2 March', '18 March', '28 March']]]]
+};
+function opts(list) { return '<div class="opts">' + shuffle(list).map(function (c) { return '<button>' + c + '</button>'; }).join('') + '</div>'; }
+function mark(btn, answer) {
+  $$('.opts button').forEach(function (b) { b.disabled = true; if (b.textContent === answer) b.classList.add('ok'); });
+  if (btn && btn.textContent !== answer) btn.classList.add('no');
+  return !!btn && btn.textContent === answer;
+}
+SCREENS.ads = function (app) {
+  var best = S.local.ads || {};
+  app.innerHTML = '<h2>📰 รวมป้ายโฆษณา</h2><p class="center">เลือกป้ายที่อยากอ่าน แล้วตอบคำถาม</p><div class="adgrid">' + Object.keys(QUIZ).map(function (k) {
+    return '<button data-ad="' + k + '"><img src="' + IMG['ad_' + k] + '" alt=""><b>' + QUIZ[k][0] + '</b><small>' + (k in best ? '✅ ถูก ' + best[k] + ' / 3' : '3 คำถาม') + '</small></button>';
+  }).join('') + '</div><button class="btn w full" id="back">กลับแผนที่</button>';
+  $$('[data-ad]').forEach(function (b) { b.onclick = function () { go('ad', b.dataset.ad); }; });
+  $('#back').onclick = function () { go('home'); };
+};
+SCREENS.ad = function (app, k) {
+  var ad = QUIZ[k], i = 0, right = 0;
+  function ask() {
+    var q = ad[1][i];
+    app.innerHTML = '<h2>📰 ' + ad[0] + '</h2><div class="card center"><span class="tag">ข้อ ' + (i + 1) + ' / 3</span><h3 class="say">' + q[0] + '</h3></div><div class="center">' + poster(k, '', '', true) + '</div><div class="card">' + opts(q[1]) + '<div id="after"></div></div><button class="btn w full" id="back">กลับรวมป้าย</button>';
+    $('#back').onclick = function () { go('ads'); };
+    $$('.opts button').forEach(function (b) { b.onclick = function () {
+      var good = mark(b, q[1][0]); if (good) { right++; ticket(1); }
+      $('#after').innerHTML = '<p class="center"><b>' + (good ? 'ถูกต้อง! 🎉' : 'คำตอบคือ ' + q[1][0]) + '</b></p><button class="btn full" id="nx">' + (i < 2 ? 'ข้อต่อไป' : 'ดูคะแนน') + '</button>';
+      $('#nx').onclick = function () { i++; if (i < 3) { ask(); window.scrollTo(0, 0); } else end(); };
+    }; });
+  }
+  function end() {
+    var got = S.local.ads = S.local.ads || {}; got[k] = Math.max(right, got[k] || 0); save();
+    var keys = Object.keys(QUIZ), next = keys[(keys.indexOf(k) + 1) % keys.length];
+    if (right === 3) coinRain();
+    app.innerHTML = '<div class="card center"><h2>' + ad[0] + '</h2><p class="big">ถูก ' + right + ' / 3</p><div class="row"><button class="btn w" id="back">กลับรวมป้าย</button><button class="btn" id="next">ป้ายต่อไป</button></div></div>';
+    $('#back').onclick = function () { go('ads'); }; $('#next').onclick = function () { go('ad', next); };
+  }
+  ask();
+};
+
+/* ---------- ห้องเกม ---------- */
+SCREENS.games = function (app) {
+  var list = [['flash', '⚡ เกมอ่านโฆษณาสุ่ม', 'ป้ายสุ่มมา 5 ใบ ตอบให้ทันใน 20 วินาที', 't'], ['words', '🔤 เกมคำศัพท์', 'เล่นคนเดียว 10 คำ จับเวลา', 'y'], ['teams', '🏆 เกมคำศัพท์แบบกลุ่ม', 'จอเดียวหน้าชั้น แข่งกันเป็นกลุ่ม', 's'], ['gacha', '🎁 กาชาปอง (' + (S.local.tickets || 0) + ' ตั๋ว)', 'ใช้ตั๋วที่ได้จากการตอบถูก', '']];
+  app.innerHTML = '<h2>🎮 ห้องเกม</h2>' + list.map(function (g) { return '<div class="card center"><button class="btn full ' + g[3] + '" id="' + g[0] + '">' + g[1] + '</button><p style="margin-top:10px">' + g[2] + '</p></div>'; }).join('') + '<button class="btn w full" id="back">กลับแผนที่</button>';
+  list.forEach(function (g) { $('#' + g[0]).onclick = function () { go(g[0]); }; });
+  $('#back').onclick = function () { go('home'); };
+};
+SCREENS.words = function (app) {
+  var order = shuffle(WORDS), i = 0, right = 0;
+  function ask() {
+    stopTimers();
+    if (i >= order.length) {
+      var best = S.local.wordBest = Math.max(right, S.local.wordBest || 0); save(); if (right >= 8) coinRain();
+      app.innerHTML = '<div class="card center"><h2>🔤 จบเกมคำศัพท์</h2><p class="big">ถูก ' + right + ' / 10</p><p>สถิติดีที่สุดของเครื่องนี้ ' + best + ' / 10</p><div class="row"><button class="btn w" id="again">เล่นอีกครั้ง</button><button class="btn" id="n">กลับห้องเกม</button></div></div>';
+      $('#again').onclick = function () { go('words'); }; $('#n').onclick = function () { go('games'); };
+      return;
+    }
+    var w = order[i], t0 = Date.now(), answered = false;
+    var ch = [w[1]].concat(shuffle(WORDS.filter(function (x) { return x[0] !== w[0]; })).slice(0, 3).map(function (x) { return x[1]; }));
+    app.innerHTML = '<h2>🔤 เกมคำศัพท์</h2><p class="center"><span class="tag">คำที่ ' + (i + 1) + ' / 10 · ถูก ' + right + '</span></p><div class="timer"><i id="bar"></i></div><div class="card center"><b style="font-size:2.4rem">' + w[0] + '</b><br><button class="say-btn" id="say">🔊 ฟังเสียง</button>' + opts(ch) + '</div>';
+    $('#say').onclick = function () { speak(w[0]); };
+    function answer(btn) {
+      if (answered) return; answered = true; stopTimers();
+      if (mark(btn, w[1])) { right++; ticket(1); }
+      later(function () { i++; ask(); }, 1200);
+    }
+    $$('.opts button').forEach(function (b) { b.onclick = function () { answer(b); }; });
+    every(function () { var left = 1 - (Date.now() - t0) / 10000; $('#bar').style.width = Math.max(0, left * 100) + '%'; if (left <= 0) answer(null); }, 200);
+  }
+  ask();
+};
+
+/* ---------- เกมอ่านโฆษณาสุ่ม ---------- */
+var FLASH = [];
 SCREENS.flash = function (app) {
   var i = 0, right = 0;
+  FLASH = shuffle(Object.keys(QUIZ)).slice(0, 5).map(function (k) { var q = shuffle(QUIZ[k][1])[0]; return [k, q[0], q[1]]; });
   function ask() {
     stopTimers();
     if (i >= FLASH.length) {
       var stars = right >= 5 ? 3 : right >= 3 ? 2 : 1;
       reward(9, stars, right * 10); coinRain();
-      app.innerHTML = '<div class="card center"><h2>⚡ จบเกม!</h2><p class="big">ถูก ' + right + ' / 5 <span class="stars">' + starText(stars) + '</span></p><div class="row"><button class="btn w" id="again">เล่นอีกครั้ง</button><button class="btn" id="n">กลับแผนที่</button></div></div>';
-      $('#again').onclick = function () { go('flash'); }; $('#n').onclick = function () { go('home'); };
+      app.innerHTML = '<div class="card center"><h2>⚡ จบเกม!</h2><p class="big">ถูก ' + right + ' / 5 <span class="stars">' + starText(stars) + '</span></p><div class="row"><button class="btn w" id="again">สุ่มเล่นใหม่</button><button class="btn" id="n">กลับห้องเกม</button></div></div>';
+      $('#again').onclick = function () { go('flash'); }; $('#n').onclick = function () { go('games'); };
       return;
     }
     var f = FLASH[i], t0 = Date.now(), answered = false;
-    app.innerHTML = '<h2>⚡ เกมโฆษณาด่วน</h2><p class="center"><span class="tag">ป้ายที่ ' + (i + 1) + ' / 5 · ถูก ' + right + '</span></p><div class="timer"><i id="bar"></i></div><div class="card center"><h3 class="say">' + f[3] + '</h3></div><div class="center">' + poster(f[0]) + '</div><div class="card"><div class="opts">' + shuffle(f[4]).map(function (c) { return '<button>' + c + '</button>'; }).join('') + '</div></div>';
+    app.innerHTML = '<h2>⚡ เกมอ่านโฆษณาสุ่ม</h2><p class="center"><span class="tag">ป้ายที่ ' + (i + 1) + ' / 5 · ถูก ' + right + '</span></p><div class="timer"><i id="bar"></i></div><div class="card center"><h3 class="say">' + f[1] + '</h3></div><div class="center">' + poster(f[0]) + '</div><div class="card">' + opts(f[2]) + '</div>';
     function answer(btn) {
       if (answered) return; answered = true; stopTimers();
-      if (btn && btn.textContent === f[4][0]) { right++; ticket(1); } else if (btn) btn.classList.add('no');
-      $$('.opts button').forEach(function (b) { b.disabled = true; if (b.textContent === f[4][0]) b.classList.add('ok'); });
+      if (mark(btn, f[2][0])) { right++; ticket(1); }
       later(function () { i++; ask(); }, 1400);
     }
     $$('.opts button').forEach(function (b) { b.onclick = function () { answer(b); }; });
-    every(function () { var left = 1 - (Date.now() - t0) / 15000; $('#bar').style.width = Math.max(0, left * 100) + '%'; if (left <= 0) answer(null); }, 200);
+    every(function () { var left = 1 - (Date.now() - t0) / 20000; $('#bar').style.width = Math.max(0, left * 100) + '%'; if (left <= 0) answer(null); }, 200);
   }
   ask();
 };
@@ -893,18 +973,19 @@ var LEVELS = ['', '😄 ได้ดี', '🙂 ได้บางส่วน',
 SCREENS.exit = function (app) {
   if (done(8)) {
     var e = S.local.exit, t = totals();
-    app.innerHTML = '<div class="card center"><img src="' + IMG.kids + '" alt="" style="width:200px;max-width:70%"><h2>ปิดร้านแล้ว ขอบคุณนะ!</h2><p>⭐ ' + t.s + ' ดาว · 🪙 ' + t.c + ' เหรียญ</p><p>🎯 ' + esc(S.me.goal) + '</p>' + (e ? '<p>' + LEVELS[e.level] + '<br>' + esc(e.text) + '</p>' : '') + '<button class="btn w sm" id="again">แก้คำตอบ</button></div>';
+    app.innerHTML = '<div class="card center"><img src="' + IMG.kids + '" alt="" style="width:200px;max-width:70%"><h2>ปิดร้านแล้ว ขอบคุณนะ!</h2><p>⭐ ' + t.s + ' ดาว · 🪙 ' + t.c + ' เหรียญ</p><p>🎯 ' + esc(S.me.goal) + '</p>' + (e ? '<p>' + LEVELS[e.level] + '<br><span style="white-space:pre-line">' + esc(e.text) + '</span></p>' : '') + '<button class="btn w sm" id="again">แก้คำตอบ</button></div>';
     coinRain(); $('#again').onclick = function () { form(app); }; return;
   }
   form(app);
 };
 function form(app) {
   var level = 0;
-  app.innerHTML = '<h2>🚪 Exit Ticket</h2><div class="card"><p>🎯 เป้าหมายของฉัน: <b>' + esc(S.me.goal) + '</b></p><label>ฉันทำได้ตามเป้าหมายแค่ไหน</label><div class="opts">' + [1, 2, 3].map(function (n) { return '<button data-l="' + n + '">' + LEVELS[n] + '</button>'; }).join('') + '</div><label for="t">สิ่งที่อยากพัฒนา</label><textarea id="t" rows="3" maxlength="300"></textarea><button class="btn full" id="s">ส่ง</button></div>';
+  app.innerHTML = '<h2>🚪 Exit Ticket</h2><div class="card"><p>🎯 เป้าหมายของฉัน: <b>' + esc(S.me.goal) + '</b></p><label>ฉันทำได้ตามเป้าหมายแค่ไหน</label><div class="opts">' + [1, 2, 3].map(function (n) { return '<button data-l="' + n + '">' + LEVELS[n] + '</button>'; }).join('') + '</div><label for="l">วันนี้ฉันได้เรียนอะไร</label><textarea id="l" rows="2" maxlength="80"></textarea><label for="k">วันนี้ฉันได้ความรู้อะไร</label><textarea id="k" rows="2" maxlength="80"></textarea><label for="t">สิ่งที่อยากพัฒนา</label><textarea id="t" rows="2" maxlength="80"></textarea><button class="btn full" id="s">ส่ง</button></div>';
   $$('[data-l]').forEach(function (b) { b.onclick = function () { level = +b.dataset.l; $$('[data-l]').forEach(function (x) { x.classList.toggle('sel', x === b); }); }; });
   $('#s').onclick = function () {
-    var text = $('#t').value.trim();
-    if (!level || !text) return toast('เลือกระดับและพิมพ์สิ่งที่อยากพัฒนาก่อนนะ');
+    var learned = $('#l').value.trim(), know = $('#k').value.trim(), more = $('#t').value.trim();
+    if (!level || !learned || !know || !more) return toast('เลือกระดับและตอบให้ครบทุกช่องก่อนนะ');
+    var text = 'ได้เรียน: ' + learned + '\n• ความรู้ที่ได้: ' + know + '\n• อยากพัฒนา: ' + more;
     S.local.exit = { level: level, text: text }; save(); queue('exit', S.local.exit); go('exit');
   };
 }
