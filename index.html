@@ -130,12 +130,67 @@ td.l{text-align:left}.scroll{overflow-x:auto}.pass{color:#1f7a0f;font-weight:700
 @media (min-width:900px){body{font-size:20px}main{max-width:760px}main.wide{max-width:1200px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 @media print{header,footer button,.noprint{display:none!important}body{background:#fff;font-size:12px}main.wide{max-width:none;padding:0}.scroll{overflow:visible}.card{box-shadow:none;border-width:1px;animation:none}}
+
+/* ===== ธีมร้านค้าออนไลน์ ===== */
+:root{--shop:#ff5a36;--shop2:#ff8a00;--line:#ececf0}
+body{background:#f4f4f7}
+.awning{display:none}
+.bar{background:linear-gradient(100deg,var(--shop),var(--shop2));padding:8px 10px;gap:8px}
+.bar button{box-shadow:none;border-radius:12px;padding:6px 10px;white-space:nowrap;color:var(--ink)}
+.bar .search{flex:1;text-align:left;color:#8a8a93;font-weight:400;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#hud{color:#fff;white-space:nowrap;font-size:.9rem}
+main{padding:12px 12px 90px}
+.card{border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 12px rgba(40,30,60,.07)}
+.btn{border-radius:14px;background:var(--shop);box-shadow:0 3px 0 #c93a1d}
+.btn.y{background:#ffcc33;box-shadow:0 3px 0 #d39e00}
+.btn.t{background:var(--teal);box-shadow:0 3px 0 #0d7c73}
+.btn.s{background:#1f9ee0;box-shadow:0 3px 0 #1676aa}
+.btn.w{background:#fff;color:var(--ink);box-shadow:none;border:2px solid #ffc3b4}
+.tag{transform:none;border-radius:20px}
+.opts button,input,select,textarea{border-width:2px;border-color:#dddde4;border-radius:12px}
+.adgrid button{border:1px solid var(--line);box-shadow:0 3px 12px rgba(40,30,60,.08);border-radius:14px}
+footer{padding-bottom:96px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:#fff;border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+.tabs button{flex:1;font:600 .8rem 'Mali',sans-serif;border:0;background:none;color:#77727f;cursor:pointer;min-height:52px}
+.tabs button span{display:block;font-size:1.4rem;line-height:1.2}
+.tabs button.on{color:var(--shop);font-weight:700}
+.toast{bottom:80px}
+body.splash header,body.splash footer .noprint,body.splash .tabs{display:none}
+body.splash main{padding:14px 14px 10px}
+body.splash footer{padding:0 10px 24px}
+body.splash footer .noprint{display:inline-block}
+.logo{font-weight:700;font-size:clamp(2rem,9vw,2.8rem);line-height:1.05;text-align:center;color:var(--shop)}
+.logo small{display:block;font-size:1.05rem;color:var(--ink);margin-top:6px}
+.hero{background:linear-gradient(120deg,var(--shop),var(--shop2));color:#fff;border-radius:20px;display:flex;align-items:center;gap:8px;padding:12px 14px;margin-bottom:12px;overflow:hidden}
+.hero div{flex:1;min-width:0}.hero b{display:block;font-size:1.35rem;line-height:1.25}.hero img{width:130px;max-width:38%;animation:bob 2.4s ease-in-out infinite}
+.hero button{margin-top:8px;font:700 .95rem 'Mali',sans-serif;border:0;border-radius:30px;background:#fff;color:var(--shop);padding:7px 16px;cursor:pointer}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#fff;border-radius:18px;padding:12px 6px;border:1px solid var(--line)}
+.cats button{font:700 .82rem 'Mali',sans-serif;border:0;background:none;color:var(--ink);cursor:pointer;line-height:1.25}
+.cats i{display:flex;align-items:center;justify-content:center;width:56px;height:56px;margin:0 auto 5px;border-radius:20px;font-style:normal;font-size:1.8rem;background:#ffe8e1}
+.sect{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 8px;font-weight:700;font-size:1.15rem}
+.sect button{font:600 .9rem 'Mali',sans-serif;border:0;background:none;color:var(--shop);cursor:pointer}
+.strip{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.strip button{flex:0 0 132px;scroll-snap-align:start;border:1px solid var(--line);background:#fff;border-radius:14px;padding:6px;font:600 .8rem 'Mali',sans-serif;color:var(--ink);cursor:pointer}
+.strip img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px;margin-bottom:4px}
+.goods{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.goods .shop{display:flex;flex-direction:column;align-items:stretch;width:auto;margin:0;padding:10px;gap:4px;text-align:center;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 12px rgba(40,30,60,.07)}
+.goods .shop:nth-child(even){margin:0;flex-direction:column;text-align:center}
+.goods .shop img{width:100%;height:110px}
+.goods .shop b{font-size:.95rem;line-height:1.25}
+.goods .shop small{flex:1;font-size:.82rem;color:#77727f}
+.goods .shop em{font-style:normal;font-weight:700;background:var(--shop);color:#fff;border-radius:10px;padding:6px}
+.goods .shop.next{border:2px solid var(--shop)}
+body.splash .cover{height:min(44vh,440px);object-fit:cover;object-position:center 70%}
+body.splash .hero{padding:8px 14px;margin-bottom:0}body.splash .hero img{width:90px}body.splash .logo small{font-size:.95rem}
+@media (min-width:700px){.goods{grid-template-columns:repeat(4,1fr)}}
+@media print{.tabs{display:none!important}}
 </style>
 </head>
 <body>
-<header><div class="bar"><button id="homeBtn">🗺️ แผนที่</button><span id="hud">Smart Shoppers</span></div><div class="awning"></div></header>
+<header><div class="bar"><button id="homeBtn" aria-label="หน้าแรก">🏠</button><button class="search" id="search">🔍 ค้นหาป้ายโฆษณา</button><span id="hud">Smart Shoppers</span></div><div class="awning"></div></header>
 <div id="net" class="net" hidden></div>
 <main id="app"></main>
+<nav class="tabs noprint"><button data-go="home"><span>🛍️</span>ร้านค้า</button><button data-go="ads"><span>📰</span>ป้ายโฆษณา</button><button data-go="games"><span>🎮</span>เกม</button><button data-go="scan"><span>🔍</span>Scanning</button></nav>
 <footer><button id="teacherBtn" class="noprint">สำหรับคุณครู</button></footer>
 <script>
 'use strict';
@@ -283,28 +338,39 @@ var SCREENS = {};
 function go(name, arg) {
   stopTimers(); current = name;
   if (window.speechSynthesis) speechSynthesis.cancel();
+  if (!S.me && name !== 'splash' && name !== 'register' && name !== 'teacher' && name !== 'teams') name = current = 'splash';
   var app = $('#app'); app.className = name === 'teacher' ? 'wide' : '';
+  document.body.classList.toggle('splash', name === 'splash');
+  $$('.tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.go === name); });
   SCREENS[name](app, arg); hud(); netNote(); window.scrollTo(0, 0);
 }
-$('#homeBtn').onclick = function () { go('home'); };
+$('#homeBtn').onclick = function () { go('splash'); };
+$('#search').onclick = function () { go('ads'); };
+$$('.tabs button').forEach(function (b) { b.onclick = function () { go(b.dataset.go); }; });
 $('#teacherBtn').onclick = function () { go('teacher'); };
 
+SCREENS.splash = function (app) {
+  app.innerHTML = '<div class="logo">🛒 Smart Shoppers<small>Smart Readers · อ่านป้ายให้ไว ด้วย Scanning</small></div><img class="cover" src="' + IMG.cover + '" alt="ย่านช้อปปิ้ง" style="margin:12px 0"><div class="hero"><div><b>ยินดีต้อนรับ' + (S.me ? ' ' + esc(S.me.name) : '') + '!</b>อ่านป้ายโฆษณา เล่นเกม สะสมเหรียญ</div><img src="' + IMG.kids + '" alt=""></div><button class="btn full" id="start">🛍️ ' + (S.me ? 'ช้อปต่อ' : 'เข้าร้าน') + '</button>';
+  $('#start').onclick = function () { go(S.me ? 'home' : 'register'); };
+};
+
 SCREENS.home = function (app) {
-  if (!S.me) {
-    app.innerHTML = '<img class="cover" src="' + IMG.cover + '" alt="ย่านช้อปปิ้ง"><div class="title"><h1>Smart Readers,<br>Smart Shoppers</h1><span class="tag">อ่านป้ายให้ไว ด้วย Scanning</span></div><div class="bubble">ไปช้อปด้วยกันนะ! ✨</div><img class="arty" src="' + IMG.artyhi + '" alt="นักเรียนกับป้ายโฆษณา"><button class="btn full" id="start">🛍️ เข้าย่านช้อปปิ้ง</button>';
-    $('#start').onclick = function () { go('register'); }; return;
-  }
   var next = 0; for (var i = 1; i <= 8; i++) if (!done(i)) { next = i; break; }
-  app.innerHTML = '<h2>สวัสดี ' + esc(S.me.name) + '</h2><p class="center"><span class="tag">ห้อง ' + esc(S.me.room) + ' · กลุ่ม ' + S.me.group + '</span></p>' +
-    '<p class="center">🎯 ' + esc(S.me.goal) + '</p><img class="arty" src="' + IMG.kids + '" alt="นักช้อปถือถุงช้อปปิ้ง" style="width:190px"><button class="btn t full" id="ads">📰 ป้ายโฆษณา + คำถาม</button><button class="btn full" id="games">🎮 ห้องเกม (คำศัพท์ · อ่านโฆษณา)</button><div class="row" style="margin:14px 0 10px"><button class="btn sm y" id="scan">🔍 เทคนิค Scanning</button><button class="btn sm w" id="reload">🔄 อัปเดต</button><button class="btn sm w" id="switch">เปลี่ยนคน</button></div><div class="map">' +
+  app.innerHTML = '<div class="hero"><div><b>สวัสดี ' + esc(S.me.name) + '</b>ห้อง ' + esc(S.me.room) + ' · กลุ่ม ' + S.me.group + '<br>🎯 ' + esc(S.me.goal) + '<br><button id="shopnow">อ่านป้ายเลย ›</button></div><img src="' + IMG.kids + '" alt="นักช้อปถือถุงช้อปปิ้ง"></div>' +
+    '<div class="cats"><button id="ads"><i>📰</i>ป้ายโฆษณา<br>+ คำถาม</button><button id="games"><i>🎮</i>ห้องเกม</button><button id="scan"><i>🔍</i>เทคนิค<br>Scanning</button><button id="gacha"><i>🎁</i>กาชา (' + (S.local.tickets || 0) + ')</button></div>' +
+    '<div class="sect">🔥 ป้ายโฆษณาแนะนำ<button id="all">ดูทั้งหมด ›</button></div><div class="strip">' + Object.keys(QUIZ).map(function (k) { return '<button data-ad="' + k + '"><img src="' + IMG['ad_' + k] + '" alt="">' + QUIZ[k][0] + '</button>'; }).join('') + '</div>' +
+    '<div class="sect">🛍️ ร้านภารกิจ 8 ร้าน</div><div class="goods">' +
     STAGES.slice(1).map(function (st, i) {
       var n = i + 1, g = game(n);
       var note = done(n) ? '✅ ' + (g ? '<span class="stars">' + starText(g.stars) + '</span>' : 'ผ่านแล้ว') : st.th;
-      return '<button class="shop' + (n === next ? ' next' : '') + '" data-n="' + n + '"><img src="' + IMG['shop' + n] + '" alt=""><span class="sign">' + n + '. ' + st.name + '<small>' + note + '</small></span></button>';
-    }).join('') + '</div>';
+      return '<button class="shop' + (n === next ? ' next' : '') + '" data-n="' + n + '"><img src="' + IMG['shop' + n] + '" alt=""><b>' + n + '. ' + st.name + '</b><small>' + note + '</small><em>เข้าร้าน</em></button>';
+    }).join('') + '</div><div class="row" style="margin-top:14px"><button class="btn sm w" id="reload">🔄 อัปเดต</button><button class="btn sm w" id="switch">เปลี่ยนคน</button></div>';
   $$('.shop').forEach(function (b) {
     b.onclick = function () { var n = +b.dataset.n; go(STAGES[n].id); };
   });
+  $$('.strip [data-ad]').forEach(function (b) { b.onclick = function () { go('ad', b.dataset.ad); }; });
+  $('#shopnow').onclick = $('#all').onclick = function () { go('ads'); };
+  $('#gacha').onclick = function () { go('gacha'); };
   every(function () {
     var before = JSON.stringify(S.prog);
     refresh().then(function () { if (current === 'home' && JSON.stringify(S.prog) !== before) { var y = window.scrollY; go('home'); window.scrollTo(0, y); } });
@@ -1146,8 +1212,8 @@ function exportExcel(sheets, name) {
   var sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; sc.onload = xlsx; sc.onerror = csv; document.head.appendChild(sc);
 }
 
-go('home');
-refresh().then(function () { if (current === 'home') go('home'); });
+go('splash');
+refresh().then(function () { if (current === 'splash') go('splash'); });
 </script>
 </body>
 </html>
