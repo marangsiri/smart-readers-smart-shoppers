@@ -184,6 +184,10 @@ body.splash .cover{height:min(44vh,440px);object-fit:cover;object-position:cente
 body.splash .hero{padding:8px 14px;margin-bottom:0}body.splash .hero img{width:90px}body.splash .logo small{font-size:.95rem}
 @media (min-width:600px){body.splash .cover{width:auto;max-width:100%;height:min(52vh,620px);object-fit:contain;margin:12px auto!important}}
 @media (min-width:700px){.goods{grid-template-columns:repeat(4,1fr)}}
+.lesson h3{display:flex;gap:8px;align-items:center;font-size:1.1rem;margin-bottom:8px}
+.lesson .num{flex:0 0 30px;height:30px;border-radius:50%;background:var(--shop);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.95rem}
+.lesson ul,.lesson ol{padding-left:22px}.lesson li{margin:4px 0}
+#key.found{background:#ffe600;border-radius:6px;padding:0 4px;font-weight:700;box-shadow:0 0 0 3px #ff5a36}
 @media print{.tabs{display:none!important}}
 </style>
 </head>
@@ -393,12 +397,64 @@ var TRY = [['How much is one glass of orange juice?', 'price', 'ราคา →
   ['When does the offer end?', 'end', 'วันหมดเขต → มองหา until / ends + วันที่', 'Offer ends 15 March.']];
 var CLUES = { price: '💰 ตัวเลข + baht', free: '🎁 คำว่า free', end: '📅 ends / until + วันที่' };
 SCREENS.scan = function (app) {
-  app.innerHTML = '<h2>🔍 Scanning คืออะไร</h2><div class="card">Scanning คือการ <b>กวาดตาหาข้อมูลที่ต้องการ</b> ไม่ต้องอ่านทุกคำ ไม่ต้องแปลทั้งป้าย เหมือนหาชื่อเพื่อนในรายชื่อ</div>' +
-    [['1', 'อ่านคำถามก่อน', 'ถามอะไร: ราคา? ของฟรี? วันหมดเขต?'], ['2', 'กวาดตาหา “คำชี้เป้า”', 'ราคา → ตัวเลข + baht / % · ของฟรี → free · หมดเขต → until / ends + วันที่'], ['3', 'อ่านเฉพาะประโยคนั้น', 'เจอคำชี้เป้าแล้ว อ่านประโยคนั้นให้จบ แล้วตอบ']]
-      .map(function (s) { return '<div class="card big"><span class="tag">ขั้น ' + s[0] + '</span> <b>' + s[1] + '</b><br>' + s[2] + '</div>'; }).join('') +
-    '<button class="btn full" id="try">✋ ลองทำเอง 3 ข้อ</button><button class="btn w full" id="ok">กลับแผนที่</button>';
-  $('#ok').onclick = function () { go('home'); };
+  function card(n, title, body) { return '<div class="card lesson"><h3><span class="num">' + n + '</span>' + title + '</h3>' + body + '</div>'; }
+  function list(items) { return '<ul>' + items.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>'; }
+  app.innerHTML = '<h2>📘 Reading Skill: Scanning</h2><p class="center">การอ่านแบบกวาดสายตาเพื่อหาข้อมูลเฉพาะ</p>' +
+    card(1, 'Scanning คืออะไร (Definition)', '<p class="say"><b>Scanning is reading a text quickly to find specific information.</b></p><p>Scanning คือการอ่านโดยกวาดสายตาอย่างรวดเร็ว เพื่อค้นหาข้อมูลที่ต้องการโดยเฉพาะ เช่น ชื่อ ตัวเลข วันที่ เวลา สถานที่ หรือคำสำคัญ โดยไม่ต้องอ่านหรือแปลทุกคำ</p>') +
+    card(2, 'ใช้เมื่อไร (When to scan)', list(['หาเบอร์หรือชื่อในรายชื่อ', 'ดูเวลาในตารางเรียนหรือตารางรถ', 'หาความหมายคำในพจนานุกรม', 'หาราคา วันที่ หรือสถานที่ในประกาศและโฆษณา', 'หาคำตอบจากบทอ่านในข้อสอบ'])) +
+    card(3, 'Scanning ต่างจาก Skimming อย่างไร', '<table><tr><th></th><th>Skimming</th><th>Scanning</th></tr><tr><td>จุดประสงค์</td><td>จับใจความสำคัญ</td><td>หาข้อมูลเฉพาะ</td></tr><tr><td>คำถามในใจ</td><td>What is it about?</td><td>Where is the answer?</td></tr><tr><td>วิธีอ่าน</td><td>อ่านหัวเรื่อง ประโยคแรก ภาพรวม</td><td>มองหาคำหรือตัวเลขเป้าหมาย</td></tr></table>') +
+    card(4, 'ขั้นตอนการอ่าน (5 Steps)', '<ol>' + [['Read the question', 'อ่านคำถามก่อน ว่าต้องการรู้อะไร'], ['Find the keywords', 'ขีดคำสำคัญในคำถาม และคิดว่าคำตอบน่าจะเป็นแบบไหน (ชื่อ ตัวเลข วันที่)'], ['Move your eyes quickly', 'กวาดตาจากบนลงล่างแบบซิกแซก ใช้นิ้วช่วยชี้ได้ ไม่อ่านทีละคำ'], ['Stop and read carefully', 'เจอคำเป้าหมายแล้วหยุด อ่านประโยคนั้นและประโยคใกล้เคียงให้ละเอียด'], ['Check your answer', 'ตรวจว่าคำตอบตรงกับที่คำถามถาม']].map(function (x) { return '<li><b>' + x[0] + '</b><br>' + x[1] + '</li>'; }).join('') + '</ol>') +
+    card(5, 'เทคนิค: คำถามบอกว่าต้องหาอะไร', '<table><tr><th>คำถาม</th><th>สิ่งที่ต้องมองหา</th></tr>' + [['Who', 'ชื่อคน (ตัวพิมพ์ใหญ่)'], ['Where', 'ชื่อสถานที่ และคำว่า at, in'], ['When / What time', 'วัน เดือน เวลา ตัวเลข'], ['How much', 'ราคา ตัวเลข หน่วยเงิน'], ['How many', 'จำนวน'], ['What', 'คำนามที่เกี่ยวกับคำสำคัญในคำถาม']].map(function (x) { return '<tr><td><b>' + x[0] + '</b></td><td class="l">' + x[1] + '</td></tr>'; }).join('') + '</table>') +
+    card(6, 'ข้อควรระวัง', list(['บทอ่านอาจใช้คำความหมายเหมือน เช่น คำถามใช้ <b>cost</b> แต่บทอ่านใช้ <b>price</b>', 'อย่าตอบตัวเลขแรกที่เจอ อ่านประโยครอบ ๆ ก่อน', 'ระวังคำว่า <b>not, except, only</b>'])) +
+    '<button class="btn full" id="rev">📝 คำถามทบทวน</button><button class="btn t full" id="exm">👥 ตัวอย่างช่วยกันตอบ</button><button class="btn y full" id="try">✋ ฝึกกับป้ายโฆษณา</button>';
+  $('#rev').onclick = function () { go('scanq'); };
+  $('#exm').onclick = function () { go('scanex'); };
   $('#try').onclick = function () { go('tryscan'); };
+};
+/* ตัวเลือกแรกคือคำตอบที่ถูก */
+var SCANQ = [['Scanning คืออะไร', ['อ่านกวาดตาเร็ว ๆ เพื่อหาข้อมูลเฉพาะ', 'อ่านและแปลทุกคำ', 'อ่านออกเสียงให้ชัด', 'อ่านเพื่อสรุปใจความทั้งเรื่อง']],
+  ['ก่อนกวาดตาหาคำตอบ ควรทำอะไรก่อน', ['อ่านคำถามให้รู้ว่าต้องหาอะไร', 'แปลบทอ่านทั้งหมด', 'ท่องคำศัพท์ทุกคำ', 'อ่านบรรทัดสุดท้าย']],
+  ['ถ้าคำถามขึ้นต้นด้วย When ควรมองหาอะไร', ['วัน เดือน หรือเวลา', 'ชื่อคน', 'ราคา', 'สี']],
+  ['Skimming ต่างจาก Scanning อย่างไร', ['Skimming จับใจความรวม ส่วน Scanning หาข้อมูลเฉพาะ', 'Skimming อ่านช้ากว่าทุกคำ', 'Scanning ใช้กับนิทานเท่านั้น', 'ไม่ต่างกัน']],
+  ['เจอคำสำคัญในบทอ่านแล้ว ควรทำอย่างไร', ['หยุด แล้วอ่านประโยคนั้นให้ละเอียด', 'ตอบทันทีโดยไม่ต้องอ่าน', 'ข้ามไปย่อหน้าต่อไป', 'เริ่มอ่านใหม่ทั้งเรื่อง']]];
+SCREENS.scanq = function (app) {
+  var i = 0, right = 0;
+  function ask() {
+    if (i >= SCANQ.length) {
+      app.innerHTML = '<div class="card center"><h2>📝 ทบทวนครบแล้ว</h2><p class="big">ถูก ' + right + ' / ' + SCANQ.length + '</p><button class="btn full" id="exm">👥 ตัวอย่างช่วยกันตอบ</button><button class="btn w full" id="bk">กลับบทเรียน</button></div>';
+      $('#exm').onclick = function () { go('scanex'); }; $('#bk').onclick = function () { go('scan'); };
+      return;
+    }
+    var q = SCANQ[i];
+    app.innerHTML = '<h2>📝 คำถามทบทวน</h2><p class="center"><span class="tag">ข้อ ' + (i + 1) + ' / ' + SCANQ.length + '</span></p><div class="card"><h3>' + q[0] + '</h3>' + opts(q[1]) + '<div id="after"></div></div><button class="btn w full" id="bk">กลับบทเรียน</button>';
+    $('#bk').onclick = function () { go('scan'); };
+    $$('.opts button').forEach(function (b) { b.onclick = function () {
+      if (mark(b, q[1][0])) right++;
+      $('#after').innerHTML = '<button class="btn full" id="nx">' + (i < SCANQ.length - 1 ? 'ข้อต่อไป' : 'ดูคะแนน') + '</button>';
+      $('#nx').onclick = function () { i++; ask(); window.scrollTo(0, 0); };
+    }; });
+  }
+  ask();
+};
+/* ข้อความใน [[ ]] คือส่วนที่เป็นคำตอบ */
+var SCANEX = [
+  ['ประกาศ (Notice)', 'SCHOOL LIBRARY<br>Open: Monday – Friday, 8.00 a.m. – 4.30 p.m.<br>Closed on weekends.<br>Students can borrow [[3 books]] for 7 days.<br>Late fee: 2 baht a day.', 'How many books can students borrow?', '3 books', 'How many → มองหาจำนวน ใกล้คำว่า borrow'],
+  ['ตารางรถ (Timetable)', 'BUS TIMES<br>City Park — 07.15<br>Museum — [[08.00]]<br>Market — 08.45', 'What time does the bus to the Museum leave?', 'At 08.00', 'What time → หาคำว่า Museum แล้วดูตัวเลขเวลา'],
+  ['ย่อหน้าสั้น (Paragraph)', 'Tom lives in Chiang Mai. He is fourteen years old. On Saturdays, he plays badminton with his friends [[at the sports centre]]. On Sundays, he helps his mother sell fruit at the market.', 'Where does Tom play badminton?', 'At the sports centre', 'Where → หาคำว่า badminton แล้วมองหา at / in (ระวัง market เป็นของวันอาทิตย์)'],
+  ['การ์ดเชิญ (Invitation)', "You are invited to Mia's birthday party!<br>Date: Saturday, 12 June<br>Time: 5 p.m.<br>Place: 24 Rose Street<br>Please bring a friend, not [[a present]].", 'What should you NOT bring?', 'A present', 'ระวังคำว่า not อ่านทั้งประโยคก่อนตอบ']];
+SCREENS.scanex = function (app) {
+  var i = 0;
+  function draw() {
+    var x = SCANEX[i];
+    app.innerHTML = '<h2>👥 ช่วยกันตอบ</h2><p class="center"><span class="tag">ตัวอย่าง ' + (i + 1) + ' / ' + SCANEX.length + ' · ' + x[0] + '</span></p><div class="card center"><h3 class="say">' + x[2] + '</h3></div><div class="card big say" id="text">' + x[1].replace('[[', '<span id="key">').replace(']]', '</span>') + '</div><button class="btn y full" id="show">เฉลย</button><div id="after"></div><button class="btn w full" id="bk">กลับบทเรียน</button>';
+    $('#bk').onclick = function () { go('scan'); };
+    $('#show').onclick = function () {
+      $('#show').remove(); $('#key').classList.add('found');
+      $('#after').innerHTML = '<div class="card center"><b>' + x[3] + '</b><p>' + x[4] + '</p><button class="btn full" id="nx">' + (i < SCANEX.length - 1 ? 'ตัวอย่างต่อไป' : 'จบแล้ว') + '</button></div>';
+      $('#nx').onclick = function () { if (i < SCANEX.length - 1) { i++; draw(); window.scrollTo(0, 0); } else go('scan'); };
+    };
+  }
+  draw();
 };
 SCREENS.tryscan = function (app) {
   var i = 0, stage = 1, miss = false;
